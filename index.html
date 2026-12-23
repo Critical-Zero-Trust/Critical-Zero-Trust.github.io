@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critical Zero Trust</title>
+<meta name="description" content="Open-source, standards-based Zero Trust for the individual and the small team. Three repositories. Claims are tested in the private source.">
+<style>
+/* Direction: engineering documentation that happens to be beautiful.
+   Warm paper, dark ink, one blue accent for the enforcement point.
+   Red and green are reserved for FAIL and PASS. No external files. */
+:root {
+  --bg: #faf9f6;
+  --bg-alt: #f2f0ea;
+  --panel: #ffffff;
+  --ink: #10151c;
+  --muted: #4a5568;
+  --rule: #d8d2c8;
+  --accent: #1b4fd8;
+  --accent-soft: #e6ecfb;
+  --accent-ink: #ffffff;
+  --fail: #a4231b;
+  --pass: #1a6e44;
+  --amber: #8a5a00;
+  --amber-bg: #fff3d1;
+  --shadow: 0 1px 2px rgba(16,21,28,.06), 0 8px 24px rgba(16,21,28,.04);
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1319;
+    --bg-alt: #121922;
+    --panel: #161e28;
+    --ink: #e9edf2;
+    --muted: #a5b1be;
+    --rule: #2b3643;
+    --accent: #7ea2ff;
+    --accent-soft: #1a2640;
+    --accent-ink: #0b1226;
+    --fail: #ff8f86;
+    --pass: #6fd3a0;
+    --amber: #f0cf7a;
+    --amber-bg: #3a2f10;
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+.wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.12; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.6rem, 6.2vw, 4.75rem); }
+h2 { font-size: clamp(1.9rem, 3.8vw, 2.9rem); margin-bottom: 1rem; }
+h3 { font-size: 1.3rem; margin-bottom: .45rem; }
+p { margin: 0 0 1rem; max-width: 42rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 .9rem; }
+.lede { font-size: clamp(1.15rem, 1.9vw, 1.4rem); color: var(--muted); line-height: 1.5; max-width: 40rem; }
+.ph { font-family: var(--mono); font-size: .8em; background: var(--amber-bg); color: var(--amber); padding: .08rem .45rem; border-radius: 3px; }
+
+/* draft banner and header */
+.draft { background: var(--amber-bg); color: var(--amber); border-bottom: 1px solid var(--amber); font-family: var(--mono); font-size: .76rem; padding: .5rem 0; }
+.draft b { font-weight: 600; }
+header.site { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 3.5rem; }
+.brand { font-family: var(--mono); font-weight: 500; font-size: .85rem; letter-spacing: .12em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand i { display: inline-block; width: .7rem; height: .7rem; background: var(--accent); margin-right: .6rem; border-radius: 2px; }
+nav.top { display: flex; gap: 1.4rem; overflow-x: auto; scrollbar-width: none; }
+nav.top a { color: var(--muted); text-decoration: none; font-size: .9rem; white-space: nowrap; padding: .25rem 0; border-bottom: 2px solid transparent; }
+nav.top a:hover, nav.top a.on { color: var(--ink); border-bottom-color: var(--accent); }
+
+/* sections */
+section { padding: 5.5rem 0; border-bottom: 1px solid var(--rule); }
+section.alt { background: var(--bg-alt); }
+.hero { padding: 5rem 0 4.5rem; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+.cta { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
+.btn { display: inline-block; padding: .75rem 1.25rem; border-radius: 4px; font-weight: 600; font-size: .95rem; text-decoration: none; border: 1px solid var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { color: var(--accent); background: transparent; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2.2rem; padding: 0; list-style: none; }
+.chips li { font-family: var(--mono); font-size: .76rem; border: 1px solid var(--rule); background: var(--panel); padding: .25rem .6rem; border-radius: 999px; color: var(--muted); }
+.chips-label { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 2rem 0 -1.5rem; }
+
+/* figure */
+figure.diagram { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; box-shadow: var(--shadow); padding: 1rem; }
+figure.diagram svg { display: block; width: 100%; height: auto; }
+figure.diagram figcaption { font-size: .82rem; color: var(--muted); padding: .5rem .25rem 0; }
+svg text { font-family: var(--sans); fill: var(--ink); }
+svg .t-mute { fill: var(--muted); }
+svg .t-mono { font-family: var(--mono); }
+svg .box { fill: var(--panel); stroke: var(--ink); stroke-width: 1.5; }
+svg .box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+svg .box-dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+svg .line { stroke: var(--ink); stroke-width: 1.6; fill: none; }
+svg .line-acc { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+svg .line-dash { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+svg .arrow { fill: var(--accent); }
+svg .arrow-ink { fill: var(--ink); }
+
+/* grids and cards */
+.grid { display: grid; gap: 1.1rem; margin-top: 2rem; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card { background: var(--panel); border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 4px; padding: 1.3rem 1.3rem 1.1rem; box-shadow: var(--shadow); }
+.card p { font-size: .98rem; margin: 0 0 .6rem; color: var(--muted); }
+.card p:last-child { margin-bottom: 0; }
+.card .num { font-family: var(--mono); font-size: .75rem; color: var(--accent); letter-spacing: .08em; display: block; margin-bottom: .5rem; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3.5rem; align-items: start; }
+
+/* ledger rows */
+.rows { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+.rows li { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1.2rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+.rows .k { font-family: var(--mono); font-size: .82rem; color: var(--accent); letter-spacing: .04em; padding-top: .2rem; }
+.rows p { margin: 0; max-width: none; }
+
+/* tenets */
+.tenets { margin-top: 2rem; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow); }
+.tenet { display: grid; grid-template-columns: 2.5rem minmax(0, 1.4fr) minmax(0, 1fr); gap: 1rem; padding: .85rem 1.2rem; border-bottom: 1px solid var(--rule); align-items: center; }
+.tenet:last-child { border-bottom: 0; }
+.tenet .n { font-family: var(--mono); color: var(--muted); }
+.state { display: inline-block; font-family: var(--mono); font-size: .76rem; padding: .15rem .55rem; border-radius: 3px; border: 1px solid var(--rule); margin-right: .4rem; white-space: nowrap; }
+.state.proto { color: var(--pass); border-color: var(--pass); }
+.state.part { color: var(--amber); border-color: var(--amber); }
+.state.not { color: var(--muted); border-color: var(--muted); }
+.tenet small { color: var(--muted); font-size: .86rem; display: block; margin-top: .25rem; }
+.note { font-size: .88rem; color: var(--muted); margin-top: 1rem; }
+
+/* ledger figure */
+.ledger { background: var(--panel); border: 1px solid var(--ink); border-radius: 4px; font-family: var(--mono); font-size: .88rem; max-width: 34rem; box-shadow: var(--shadow); }
+.ledger > div { padding: .8rem 1.1rem; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+.ledger > div:last-child { border: 0; color: var(--muted); font-size: .76rem; }
+.ledger small { display: block; color: var(--muted); font-size: .72rem; }
+.tag { padding: .1rem .5rem; border-radius: 3px; border: 1px solid; white-space: nowrap; font-size: .78rem; }
+.tag.fail { color: var(--fail); } .tag.pass { color: var(--pass); }
+
+/* repos */
+.repo { display: flex; flex-direction: column; }
+.repo header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .6rem; }
+.repo h3 { font-family: var(--mono); font-size: 1.15rem; font-weight: 500; margin: 0; }
+.repo dl { margin: .8rem 0 0; }
+.repo dt { font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: .8rem; }
+.repo dd { margin: .15rem 0 0; font-size: .96rem; }
+.repo .go { margin-top: auto; padding-top: 1.1rem; font-weight: 600; font-size: .92rem; }
+
+/* gates */
+.gates { counter-reset: g; list-style: none; padding: 0; margin: 2rem 0 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; box-shadow: var(--shadow); }
+.gates li { counter-increment: g; display: grid; grid-template-columns: 3rem 7rem minmax(0, 1fr); gap: 1rem; padding: .95rem 1.2rem; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.gates li:last-child { border: 0; }
+.gates li::before { content: counter(g, decimal-leading-zero); font-family: var(--mono); color: var(--accent); font-size: .85rem; }
+.gates b { font-family: var(--mono); font-weight: 500; }
+.gates span { color: var(--muted); }
+
+/* limits */
+.limits { list-style: none; padding: 0; margin: 2rem 0 0; columns: 2; column-gap: 3.5rem; }
+.limits li { break-inside: avoid; padding: 0 0 1.1rem 1.6rem; position: relative; font-size: 1rem; }
+.limits li::before { content: ""; position: absolute; left: 0; top: .75em; width: .8rem; border-top: 2px solid var(--fail); }
+.limits b { font-weight: 600; }
+
+/* author */
+.facts { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
+.facts li { padding: .7rem 0; border-bottom: 1px solid var(--rule); }
+
+footer { padding: 3rem 0 4rem; color: var(--muted); font-size: .92rem; }
+footer p { max-width: 50rem; }
+
+/* prominent NIST cross-link */
+nav.top a.pill { color: var(--accent-ink); background: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: .3rem .85rem; font-weight: 600; }
+nav.top a.pill:hover { color: var(--accent-ink); border-bottom-color: var(--accent); filter: brightness(1.1); }
+.callout { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 1.4rem; align-items: center; margin-top: 2rem; padding: 1.4rem 1.6rem; background: var(--accent-soft); border: 1px solid var(--accent); border-left-width: 6px; border-radius: 6px; text-decoration: none; color: var(--ink); box-shadow: var(--shadow); }
+.callout:hover { filter: brightness(.98); }
+.callout-k { font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.callout-t b { display: block; font-family: var(--serif); font-size: 1.3rem; font-weight: 600; margin-bottom: .25rem; }
+.callout-t span { color: var(--muted); font-size: .95rem; }
+.callout-go { font-weight: 600; color: var(--accent); white-space: nowrap; }
+@media (max-width: 40rem) { .callout { grid-template-columns: 1fr; gap: .6rem; } }
+
+/* side dots */
+.dots { position: fixed; right: 1.1rem; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: .7rem; z-index: 15; }
+.dots a { width: .6rem; height: .6rem; border-radius: 50%; background: var(--rule); display: block; position: relative; }
+.dots a.on { background: var(--accent); }
+.dots a span { position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: .72rem; background: var(--ink); color: var(--bg); padding: .15rem .5rem; border-radius: 3px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.dots a:hover span, .dots a:focus-visible span { opacity: 1; }
+@media (max-width: 1280px) { .dots { display: none; } }
+
+@media (max-width: 62rem) {
+  .hero-grid, .two { grid-template-columns: 1fr; gap: 2.2rem; }
+  .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 40rem) {
+  section { padding: 3.75rem 0; }
+  .g2, .g4 { grid-template-columns: 1fr; }
+  .rows li { grid-template-columns: 1fr; gap: .2rem; }
+  .tenet { grid-template-columns: 2rem minmax(0, 1fr); }
+  .tenet > :last-child { grid-column: 2; }
+  .gates li { grid-template-columns: 2.2rem minmax(0, 1fr); }
+  .gates li span { grid-column: 2; }
+  .limits { columns: 1; }
+  nav.top { gap: 1rem; }
+}
+@media print {
+  header.site, .dots, .draft, .cta { display: none; }
+  section { padding: 1.6rem 0; break-inside: avoid; border: 0; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .card, .tenets, .gates, figure.diagram { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+
+
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top"><i aria-hidden="true"></i>CRITICAL ZERO TRUST</a>
+    <nav class="top" aria-label="Sections">
+      <a href="#problem">Problem</a>
+      <a href="#approach">Approach</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#coverage">Coverage</a>
+      <a class="pill" href="nist-800-207.html">NIST 800-207 coverage</a>
+      <a href="#proof">Proof</a>
+      <a href="#repositories">Repositories</a>
+      <a href="#limits">Limits</a>
+      <a href="#author">Author</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="dots" aria-label="Page position">
+  <a href="#top" data-s="top"><span>Start</span></a>
+  <a href="#problem" data-s="problem"><span>Problem</span></a>
+  <a href="#approach" data-s="approach"><span>Approach</span></a>
+  <a href="#architecture" data-s="architecture"><span>Architecture</span></a>
+  <a href="#coverage" data-s="coverage"><span>Coverage</span></a>
+  <a href="#proof" data-s="proof"><span>Proof</span></a>
+  <a href="#repositories" data-s="repositories"><span>Repositories</span></a>
+  <a href="#discipline" data-s="discipline"><span>Discipline</span></a>
+  <a href="#limits" data-s="limits"><span>Limits</span></a>
+  <a href="#author" data-s="author"><span>Author</span></a>
+</nav>
+
+<main>
+
+<!-- 1. HERO -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Open-source Zero Trust, assembled and checked</p>
+      <h1>Zero Trust you can assemble, and check.</h1>
+      <p class="lede">Zero Trust is a method, and every vendor ships its own version of it. The gap is the assembly. This is an open, standards-based assembly that starts from the endpoint. Claims are tested in the private source. Test evidence is not yet published.</p>
+      <div class="cta">
+        <a class="btn primary" href="#repositories">See the three repositories</a>
+        <a class="btn ghost" href="nist-800-207.html">NIST SP 800-207 coverage &rarr;</a>
+      </div>
+    </div>
+    <figure class="diagram" aria-labelledby="hero-cap">
+      <svg viewBox="0 0 560 300" role="img" aria-label="An endpoint requests a resource. One enforcement point decides each flow before it reaches the protected resource.">
+        <title>One enforcement point decides each flow</title>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="arrow"/></marker>
+        </defs>
+        <rect class="box" x="14" y="92" width="136" height="116" rx="6"/>
+        <text x="82" y="122" text-anchor="middle" font-size="15" font-weight="600">Endpoint</text>
+        <text x="82" y="146" text-anchor="middle" font-size="11.5" class="t-mute">device identity</text>
+        <text x="82" y="164" text-anchor="middle" font-size="11.5" class="t-mute">local policy</text>
+        <text x="82" y="182" text-anchor="middle" font-size="11.5" class="t-mute">local log</text>
+
+        <rect class="box-acc" x="210" y="72" width="140" height="156" rx="6"/>
+        <text x="280" y="108" text-anchor="middle" font-size="15" font-weight="600">Enforcement</text>
+        <text x="280" y="128" text-anchor="middle" font-size="15" font-weight="600">point</text>
+        <text x="280" y="158" text-anchor="middle" font-size="11.5" class="t-mute">decides per flow,</text>
+        <text x="280" y="176" text-anchor="middle" font-size="11.5" class="t-mute">not per network</text>
+        <text x="280" y="204" text-anchor="middle" font-size="10.5" class="t-mono" fill="currentColor" style="fill:var(--accent)">one proven</text>
+
+        <rect class="box" x="410" y="92" width="136" height="116" rx="6"/>
+        <text x="478" y="122" text-anchor="middle" font-size="15" font-weight="600">Resources</text>
+        <text x="478" y="146" text-anchor="middle" font-size="11.5" class="t-mute">web</text>
+        <text x="478" y="164" text-anchor="middle" font-size="11.5" class="t-mute">SSH, remote desktop</text>
+        <text x="478" y="182" text-anchor="middle" font-size="11.5" class="t-mute">file shares</text>
+
+        <path class="line-acc" d="M150 150 H208" marker-end="url(#ah)"/>
+        <path class="line-acc" d="M350 150 H408" marker-end="url(#ah)"/>
+        <text x="180" y="140" text-anchor="middle" font-size="10" class="t-mono t-mute">mTLS</text>
+        <text x="380" y="140" text-anchor="middle" font-size="10" class="t-mono t-mute">allowed</text>
+        <text x="280" y="268" text-anchor="middle" font-size="12" class="t-mute">No proprietary agent. No bastion host.</text>
+      </svg>
+      <figcaption id="hero-cap">Per-flow authorisation through one enforcement point. Details in the architecture section.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap">
+    <p class="chips-label">Built on the standards spine</p>
+    <ul class="chips" style="margin-top:2.2rem" aria-label="Standards used">
+      <li>mutual TLS</li><li>IPsec / IKEv2</li><li>X.509</li><li>SAML and OIDC</li><li>RADIUS</li><li>SCEP and ACME</li><li>syslog</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 2. PROBLEM -->
+<section id="problem" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">The problem</p>
+    <h2>Five years in, basic hygiene is still missing.</h2>
+    <p class="lede">Legacy VPNs, cloud ZTNA, mesh VPNs and bastion hosts each fail in a structural way. Because Zero Trust is a methodology, everybody built their own version.</p>
+    <div class="grid g4">
+      <div class="card"><span class="num">01</span><h3>Not standards based</h3><p>The technologies are not built on shared standards, so there is no common way to join them for Zero Trust controls.</p></div>
+      <div class="card"><span class="num">02</span><h3>Inconsistent enforcement</h3><p>Policy is applied and maintained differently in every place it is needed.</p></div>
+      <div class="card"><span class="num">03</span><h3>Assurance is one-time</h3><p>Accreditation and deployment were not designed to be continuous.</p></div>
+      <div class="card"><span class="num">04</span><h3>Constant rework</h3><p>The same assembly is redone for each programme, integrator and vendor.</p></div>
+    </div>
+    <p class="note" style="max-width:48rem;margin-top:1.8rem">In August 2026 I surveyed 120 open-source projects in this space. Many do one part well, and several do it at greater scale than this. None that I found holds itself to a continuously checked account of its own security posture, which is the part this work adds. That is what one survey found. It is not proof that nothing exists.</p>
+  </div>
+</section>
+
+<!-- 3. APPROACH -->
+<section id="approach">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">The approach</p>
+      <h2>Built to adapt: vendors, threats and standards all change.</h2>
+      <p>Take the whole set, or slot one piece into the systems you already run. Each part stands on open standards and on what the operating system already provides.</p>
+      <p>One enforcement point is proven. The design rests on open standards, so another could replace it in principle. I do not claim that any gateway works.</p>
+    </div>
+    <ul class="rows">
+      <li><span class="k">Use the platform</span><p>Lean on the operating system and open standards. No proprietary endpoint agent, no cloud transit, no bastion host.</p></li>
+      <li><span class="k">Authorise each flow</span><p>The enforcement point decides per connection, not per network. Web, SSH and remote desktop reach protected resources through it.</p></li>
+      <li><span class="k">Central configuration, local operation</span><p>Configuration comes from a catalog through device management. It is not a central controller. Once set up, each endpoint keeps working on its own, the way BGP runs the internet without one box in charge.</p></li>
+      <li><span class="k">Modular</span><p>Adopt end to end, or slot into the identity, certificate, DNS, logging and firewall systems you already have.</p></li>
+      <li><span class="k">Prove it can fail</span><p>Claims are tested in the private source, and each test has a control that fails when the property is broken. Test evidence is not yet published.</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4. ARCHITECTURE -->
+<section id="architecture" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">How it fits</p>
+    <h2>It stands on top of what you already run.</h2>
+    <p class="lede">The assembly joins your existing identity, certificate authority, DNS, logging and device management with open protocols. Once set up, revocation and policy decisions are made at the endpoint and at the enforcement point, not in a central service that has to stay reachable.</p>
+    <figure class="diagram" style="margin-top:2rem" aria-labelledby="arch-cap">
+      <svg viewBox="0 0 960 430" role="img" aria-label="Architecture. An endpoint connects through an enforcement point to protected resources. Five connected systems supply identity, certificates, name resolution, logs and device configuration.">
+        <title>Architecture of the assembly</title>
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="arrow"/></marker>
+        </defs>
+        <!-- main path -->
+        <rect class="box" x="30" y="70" width="230" height="150" rx="8"/>
+        <text x="145" y="102" text-anchor="middle" font-size="18" font-weight="600">Endpoint</text>
+        <text x="145" y="132" text-anchor="middle" font-size="13" class="t-mute">Device certificate</text>
+        <text x="145" y="153" text-anchor="middle" font-size="13" class="t-mute">Local policy and posture</text>
+        <text x="145" y="174" text-anchor="middle" font-size="13" class="t-mute">Local record of events</text>
+        <text x="145" y="203" text-anchor="middle" font-size="11" class="t-mono t-mute">organic revocation</text>
+
+        <rect class="box-acc" x="365" y="55" width="230" height="180" rx="8"/>
+        <text x="480" y="92" text-anchor="middle" font-size="18" font-weight="600">Enforcement point</text>
+        <text x="480" y="122" text-anchor="middle" font-size="13" class="t-mute">Firewall, proxy or gateway</text>
+        <text x="480" y="143" text-anchor="middle" font-size="13" class="t-mute">Per-flow authorisation</text>
+        <text x="480" y="164" text-anchor="middle" font-size="13" class="t-mute">Revocation checked here</text>
+        <text x="480" y="213" text-anchor="middle" font-size="11" class="t-mono" style="fill:var(--accent)">one enforcement point proven</text>
+
+        <rect class="box" x="700" y="70" width="230" height="150" rx="8"/>
+        <text x="815" y="102" text-anchor="middle" font-size="18" font-weight="600">Protected resources</text>
+        <text x="815" y="132" text-anchor="middle" font-size="13" class="t-mute">HTTPS and web apps</text>
+        <text x="815" y="153" text-anchor="middle" font-size="13" class="t-mute">SSH and remote desktop</text>
+        <text x="815" y="174" text-anchor="middle" font-size="13" class="t-mute">File shares and DNS</text>
+        <text x="815" y="203" text-anchor="middle" font-size="11" class="t-mono t-mute">policy also at the resource</text>
+
+        <path class="line-acc" d="M260 145 H363" marker-end="url(#a2)"/>
+        <path class="line-acc" d="M595 145 H698" marker-end="url(#a2)"/>
+        <text x="311" y="132" text-anchor="middle" font-size="11" class="t-mono t-mute">mTLS or IKEv2</text>
+        <text x="646" y="132" text-anchor="middle" font-size="11" class="t-mono t-mute">permitted flow</text>
+
+        <!-- connected systems -->
+        <rect class="box-dash" x="30" y="285" width="900" height="120" rx="8"/>
+        <text x="48" y="310" font-size="12" class="t-mono t-mute">CONNECTED SYSTEMS YOU ALREADY RUN</text>
+        <g font-size="13">
+          <rect class="box" x="48" y="324" width="155" height="62" rx="6"/><text x="125" y="350" text-anchor="middle" font-weight="600">Identity</text><text x="125" y="369" text-anchor="middle" class="t-mute" font-size="11">SAML, OIDC, RADIUS</text>
+          <rect class="box" x="221" y="324" width="155" height="62" rx="6"/><text x="298" y="350" text-anchor="middle" font-weight="600">Certificate authority</text><text x="298" y="369" text-anchor="middle" class="t-mute" font-size="11">SCEP, ACME</text>
+          <rect class="box" x="394" y="324" width="155" height="62" rx="6"/><text x="471" y="350" text-anchor="middle" font-weight="600">DNS</text><text x="471" y="369" text-anchor="middle" class="t-mute" font-size="11">name resolution</text>
+          <rect class="box" x="567" y="324" width="155" height="62" rx="6"/><text x="644" y="350" text-anchor="middle" font-weight="600">Logging</text><text x="644" y="369" text-anchor="middle" class="t-mute" font-size="11">syslog</text>
+          <rect class="box" x="740" y="324" width="172" height="62" rx="6"/><text x="826" y="350" text-anchor="middle" font-weight="600">Device management</text><text x="826" y="369" text-anchor="middle" class="t-mute" font-size="11">catalog-driven setup</text>
+        </g>
+        <path class="line-dash" d="M145 220 V285"/>
+        <path class="line-dash" d="M480 235 V285"/>
+        <path class="line-dash" d="M815 220 V285"/>
+      </svg>
+      <figcaption id="arch-cap">Central configuration, local operation. The dashed links carry setup and records. They are not on the path of a flow.</figcaption>
+    </figure>
+    <div class="grid g3">
+      <div class="card"><h3>Faster</h3><p>Use the firewalls, proxies and gateways already in place.</p></div>
+      <div class="card"><h3>Further</h3><p>Web, SSH and remote desktop through one enforcement point.</p></div>
+      <div class="card"><h3>Wider</h3><p>The end-to-end imperatives any capability needs, so a single piece can slot into your systems.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. COVERAGE -->
+<section id="coverage">
+  <div class="wrap">
+    <p class="eyebrow">Coverage</p>
+    <h2>Measured against NIST SP 800-207, tenet by tenet.</h2>
+    <p class="lede">A self-assessment against the seven tenets. Each state is what works in the prototype today. Two entries are named as partial or deliberately not pursued, with the reason.</p>
+    <div class="tenets" role="table" aria-label="Coverage by NIST SP 800-207 tenet">
+      <div class="tenet" role="row"><span class="n">1</span><span>All data sources and computing services are resources</span><span><span class="state proto">Prototyped</span></span></div>
+      <div class="tenet" role="row"><span class="n">2</span><span>All communication is secured regardless of network location</span><span><span class="state proto">Prototyped</span><small>One residual named: the privacy-zone DNS door.</small></span></div>
+      <div class="tenet" role="row"><span class="n">3</span><span>Access is granted per session, to individual resources</span><span><span class="state proto">Prototyped</span></span></div>
+      <div class="tenet" role="row"><span class="n">4</span><span>Access is determined by dynamic policy, including identity and asset state</span><span><span class="state proto">Identity</span><span class="state part">Asset posture</span><small>Broad asset-posture gating is not started. Proven on one scoped path only.</small></span></div>
+      <div class="tenet" role="row"><span class="n">5</span><span>The enterprise monitors and measures the integrity of all assets</span><span><span class="state proto">Visibility</span><span class="state not">Agent scanning</span><small>Agent-based scanning would need the proprietary agent this design removes. A conscious trade.</small></span></div>
+      <div class="tenet" role="row"><span class="n">6</span><span>Authentication and authorisation are dynamic and enforced before access</span><span><span class="state proto">Prototyped</span></span></div>
+      <div class="tenet" role="row"><span class="n">7</span><span>The enterprise collects information to improve its posture</span><span><span class="state proto">Prototyped</span></span></div>
+    </div>
+    <a class="callout" href="nist-800-207.html">
+      <span class="callout-k">Full page</span>
+      <span class="callout-t"><b>NIST SP 800-207 coverage, tenet by tenet</b>
+        <span>The mechanism, evidence, mapped NIST SP 800-53 and 800-171 controls and the named gap for every tenet, plus the logical components and a control crosswalk.</span></span>
+      <span class="callout-go" aria-hidden="true">Read the page &rarr;</span>
+    </a>
+  </div>
+</section>
+
+<!-- 6. PROOF -->
+<section id="proof" class="alt">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">Evidence</p>
+      <h2>Prove it can fail.</h2>
+      <p>Claims are tested in the private source. Test evidence is not yet published. Each test has a control that fails when the property is deliberately broken. A check that cannot fail is not evidence.</p>
+      <p>Each capability release will carry its evidence in the repository, so a stranger can re-run it.</p>
+    </div>
+    <div>
+      <div class="ledger" role="figure" aria-label="Example proof ledger">
+        <div><span><small>claim</small>Two hats run side by side and share no profile folder.</span></div>
+        <div><span>control run<small>both hats pointed at one folder</small></span><span class="tag fail">FAIL (expected)</span></div>
+        <div><span>real run<small>each hat in its own folder</small></span><span class="tag pass">PASS</span></div>
+        <div>An illustration of the format. It is not a recorded run. Real evidence files link here after release.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. REPOSITORIES -->
+<section id="repositories">
+  <div class="wrap">
+    <p class="eyebrow">Three repositories</p>
+    <h2>Each capability is a folder with its own claim, proof and limits.</h2>
+    <p class="lede">A stranger should be able to use one folder without the others. The repositories refer to each other in documentation only.</p>
+    <div class="grid g3">
+      <article class="card repo">
+        <header><h3>blackbird</h3></header>
+        <p>An always-on zero-trust workspace for people who answer to several organisations.</p>
+        <dl>
+          <dt>First part</dt><dd>Browser hats: separate browser identities, each with its own Chrome profile folder.</dd>
+          <dt>Claim</dt><dd>Two hats share no profile folder. A throwaway hat leaves nothing behind.</dd>
+          <dt>Control</dt><dd>Point both hats at one folder. The test must fail.</dd>
+        </dl>
+        <a class="go" href="https://github.com/Critical-Zero-Trust/blackbird">github.com/Critical-Zero-Trust/blackbird</a>
+      </article>
+      <article class="card repo">
+        <header><h3>foreman</h3></header>
+        <p>A harness for several AI agents. One orchestrator gives out work and many workers do it.</p>
+        <dl>
+          <dt>First part</dt><dd>The check: a worker's "done" is accepted only after an independent re-run.</dd>
+          <dt>Claim</dt><dd>A result whose own report says PASS is refused when the declared check fails.</dd>
+          <dt>Control</dt><dd>Turn off the re-run and trust the report. The broken result is then accepted, so the proof must fail.</dd>
+        </dl>
+        <a class="go" href="https://github.com/Critical-Zero-Trust/foreman">github.com/Critical-Zero-Trust/foreman</a>
+      </article>
+      <article class="card repo">
+        <header><h3>roots</h3></header>
+        <p>The infrastructure the rest runs on: Kubernetes, certificate authority, central logs and managed devices.</p>
+        <dl>
+          <dt>First part</dt><dd>A scanner that checks a software bill of materials against the known-exploited list.</dd>
+          <dt>Claim</dt><dd>A planted known-exploited component is found, and the check exits non-zero.</dd>
+          <dt>Control</dt><dd>Remove the plant. The same input must then pass.</dd>
+        </dl>
+        <a class="go" href="https://github.com/Critical-Zero-Trust/roots">github.com/Critical-Zero-Trust/roots</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 8. DISCIPLINE -->
+<section id="discipline" class="alt">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">Discipline, not a one-time build</p>
+      <h2>Nothing ships until it passes the same gates.</h2>
+      <p>The private repository stays the master. Each public tree is re-extracted and re-scrubbed for every release, and nobody edits the public repository by hand.</p>
+    </div>
+    <ol class="gates" style="margin-top:0">
+      <li><b>Seam</b><span>The capability builds and tests without the rest of the estate. A critic reviews it.</span></li>
+      <li><b>Scrub</b><span>A census for anything specific to me finds zero hits in source, fixtures, docs, media and the built binary.</span></li>
+      <li><b>Prove</b><span>The property test passes, and its negative control fails when the property is broken.</span></li>
+      <li><b>Document</b><span>A reader with no context follows the README to a first result. Every guess they had to make is a documentation defect.</span></li>
+      <li><b>Clear</b><span>A dated legal ruling covers the capability and the name.</span></li>
+      <li><b>Launch</b><span>The public tree matches, file by file, the tree that passed the earlier gates.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 9. LIMITS -->
+<section id="limits">
+  <div class="wrap">
+    <p class="eyebrow">What isn't true yet</p>
+    <h2>What this does not claim.</h2>
+    <ul class="limits">
+      <li><b>No audit and no certification.</b> No independent security review has happened. I assess my own work against the seven tenets of NIST SP 800-207 and name each gap.</li>
+      <li><b>One enforcement point proven.</b> The design rests on open standards. I do not say it works with any gateway.</li>
+      <li><b>Revocation is enforced at two of four points today.</b> The other two are named in a gap register.</li>
+      <li><b>A private certificate authority.</b> It runs inside the bounds of locally trusted use. Enterprise trust routes are not built.</li>
+      <li><b>One operating system.</b> macOS, on a small number of machines.</li>
+      <li><b>Not highly available.</b> Every cluster described is a single node.</li>
+      <li><b>Not a security product, and not an evasion tool.</b> Nothing here stops malware, and hats do not hide who you are from a site.</li>
+      <li><b>Not covered, and named so nobody assumes they are:</b> impact levels 4 to 6, the RMF package, supply chain risk management under NIST SP 800-161, and mobile application management.</li>
+      <li><b>No claim about validated cryptography or post-quantum readiness on this page.</b> A repository that makes one carries its own evidence and its own limits.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 10. AUTHOR -->
+<section id="author" class="alt">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">Who is behind this</p>
+      <h2>Michael Woolfe</h2>
+      <p>One person applying Zero Trust to a whole workday: data, identities, network and AI agents.</p>
+    </div>
+    <div>
+      <ul class="facts">
+        <li>More than 20 years in cyber security.</li>
+        <li>About 15 years building managed security services, at internet and data-centre scale.</li>
+        <li>MBA.</li>
+        <li>Author of the LinkedIn article series <i>Critical Zero Trust</i>.</li>
+        <li>Based in Northern Virginia.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Each repository states its own licence. Issues are welcome. Pull requests are not accepted yet.</p>
+  </div>
+</footer>
+
+</body>
+</html>
