@@ -251,7 +251,7 @@ footer p { max-width: 50rem; }
       <span><span class="state part">Partial</span>started, with a named gap</span>
       <span><span class="state not">Not pursued</span>deliberately not built, with the reason</span>
     </div>
-    <table class="idx" aria-label="Tenet index"><thead><tr><th>#</th><th>Tenet</th><th>State</th></tr></thead><tbody><tr><td>T1</td><td><a href="#t1">All data sources and computing services are resources</a></td><td><span class="state proto">Prototyped</span></td></tr><tr><td>T2</td><td><a href="#t2">All communication is secured regardless of network location</a></td><td><span class="state proto">Prototyped</span></td></tr><tr><td>T3</td><td><a href="#t3">Access is granted per session, to individual resources</a></td><td><span class="state proto">Prototyped</span></td></tr><tr><td>T4</td><td><a href="#t4">Access is determined by dynamic policy, including identity and asset state</a></td><td><span class="state proto">Identity</span><span class="state part">Asset posture</span></td></tr><tr><td>T5</td><td><a href="#t5">The enterprise monitors and measures the integrity of all assets</a></td><td><span class="state proto">Visibility</span><span class="state not">Agent scanning</span></td></tr><tr><td>T6</td><td><a href="#t6">Authentication and authorisation are dynamic and strictly enforced before access</a></td><td><span class="state proto">Prototyped</span></td></tr><tr><td>T7</td><td><a href="#t7">The enterprise collects information to improve its security posture</a></td><td><span class="state proto">Prototyped</span></td></tr></tbody></table>
+    <table class="idx" aria-label="Tenet index"><thead><tr><th>#</th><th>Tenet</th><th>State</th></tr></thead><tbody><tr><td>T1</td><td><a href="#t1">All data sources and computing services are resources</a></td><td><span class="state proto">Prototyped</span></td></tr><tr><td>T2</td><td><a href="#t2">All communication is secured regardless of network location</a></td><td><span class="state proto">Prototyped</span></td></tr><tr><td>T3</td><td><a href="#t3">Access is granted per session, to individual resources</a></td><td><span class="state proto">Prototyped</span></td></tr><tr><td>T4</td><td><a href="#t4">Access is determined by dynamic policy, including identity and asset state</a></td><td><span class="state proto">Identity</span><span class="state part">Asset posture</span></td></tr><tr><td>T5</td><td><a href="#t5">The enterprise monitors and measures the integrity of all assets</a></td><td><span class="state proto">Visibility</span><span class="state not">Agent scanning</span></td></tr><tr><td>T6</td><td><a href="#t6">Authentication and authorization are dynamic and strictly enforced before access</a></td><td><span class="state proto">Prototyped</span></td></tr><tr><td>T7</td><td><a href="#t7">The enterprise collects information to improve its security posture</a></td><td><span class="state proto">Prototyped</span></td></tr></tbody></table>
   </div>
 </section>
 <section id="tenets" class="alt">
@@ -262,7 +262,7 @@ footer p { max-width: 50rem; }
   <header><span class="no">T1</span><h3>All data sources and computing services are resources</h3><span><span class="state proto">Prototyped</span></span></header>
   <div class="body">
     <div><h4>How the assembly addresses it</h4><p>Each resource is declared individually in a catalog and gated individually. Nothing is reachable because it sits on the same network as something else.</p></div>
-    <div><h4>Evidence</h4><p>The catalog is the single source for the access configuration. Generated artefacts are never edited by hand.</p></div>
+    <div><h4>Evidence</h4><p>The catalog is the single source for the access configuration. Generated artifacts are never edited by hand.</p></div>
     <div><h4>Mapped controls</h4><p class="ctl">NIST SP 800-53 Rev5: AC-3, CM-8<br>NIST SP 800-171: 3.1.1, 3.4.1</p></div>
     <div class="gap"><h4>Named gap</h4><p>None recorded for this tenet.</p></div>
   </div>
@@ -277,7 +277,7 @@ footer p { max-width: 50rem; }
 </article><article class="tc" id="t3">
   <header><span class="no">T3</span><h3>Access is granted per session, to individual resources</h3><span><span class="state proto">Prototyped</span></span></header>
   <div class="body">
-    <div><h4>How the assembly addresses it</h4><p>The enforcement point authorises each flow, not each network. Web requests are authenticated per request. SSH uses short-lived user certificates. Revocation is checked at each IKE re-authentication.</p></div>
+    <div><h4>How the assembly addresses it</h4><p>The enforcement point authorizes each flow, not each network. Web requests are authenticated per request. SSH uses short-lived user certificates. Revocation is checked at each IKE re-authentication.</p></div>
     <div><h4>Evidence</h4><p>SSH user certificates last eight hours. A revoked device certificate is refused within about five minutes at the next re-authentication.</p></div>
     <div><h4>Mapped controls</h4><p class="ctl">NIST SP 800-53 Rev5: AC-3, AC-12, SC-23<br>NIST SP 800-171: 3.1.1, 3.1.2</p></div>
     <div class="gap"><h4>Named gap</h4><p>Revocation is enforced at two of four enforcement points today. The other two are named in a gap register.</p></div>
@@ -299,7 +299,7 @@ footer p { max-width: 50rem; }
     <div class="gap"><h4>Named gap</h4><p>Measurement is visibility-only and does not gate access outside the one scoped path. Agent-based endpoint scanning is deliberately not pursued, because it needs the proprietary agent this design removes.</p></div>
   </div>
 </article><article class="tc" id="t6">
-  <header><span class="no">T6</span><h3>Authentication and authorisation are dynamic and strictly enforced before access</h3><span><span class="state proto">Prototyped</span></span></header>
+  <header><span class="no">T6</span><h3>Authentication and authorization are dynamic and strictly enforced before access</h3><span><span class="state proto">Prototyped</span></span></header>
   <div class="body">
     <div><h4>How the assembly addresses it</h4><p>The enforcement point is the single point of enforcement and fails closed. A flow needs a valid client certificate or IKE certificate. Revocation is checked at IKE re-authentication, not on every flow, and is enforced at two of four points today.</p></div>
     <div><h4>Evidence</h4><p>No certificate means the connection is blocked. The default is refusal.</p></div>
@@ -310,7 +310,7 @@ footer p { max-width: 50rem; }
   <header><span class="no">T7</span><h3>The enterprise collects information to improve its security posture</h3><span><span class="state proto">Prototyped</span></span></header>
   <div class="body">
     <div><h4>How the assembly addresses it</h4><p>Backend logs from the enforcement point, hosts and containers, and a client-side store-and-forward log from each endpoint, are delivered to central logging.</p></div>
-    <div><h4>Evidence</h4><p>Two alerts run today: certificate-rotation liveness and licence expiry.</p></div>
+    <div><h4>Evidence</h4><p>Two alerts run today: certificate-rotation liveness and license expiry.</p></div>
     <div><h4>Mapped controls</h4><p class="ctl">NIST SP 800-53 Rev5: AU-2, AU-6, AU-12, SI-4<br>NIST SP 800-171: 3.3.1 to 3.3.5</p></div>
     <div class="gap"><h4>Named gap</h4><p>Alerting is narrow. Two alert rules cover a small part of what the logs could answer.</p></div>
   </div>
@@ -348,6 +348,6 @@ footer p { max-width: 50rem; }
   </div>
 </section>
 </main>
-<footer><div class="wrap"><p>Each repository states its own licence. Issues are welcome. Pull requests are not accepted yet.</p><p><a href="index.html">Back to the organisation page</a></p></div></footer>
+<footer><div class="wrap"><p>Each repository states its own license. Issues are welcome. Pull requests are not accepted yet.</p><p><a href="index.html">Back to the organization page</a></p></div></footer>
 </body>
 </html>

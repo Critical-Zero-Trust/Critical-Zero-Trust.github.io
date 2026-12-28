@@ -293,7 +293,7 @@ nav.top a.pill:hover { color: var(--accent-ink); border-bottom-color: var(--acce
         <text x="380" y="140" text-anchor="middle" font-size="10" class="t-mono t-mute">allowed</text>
         <text x="280" y="268" text-anchor="middle" font-size="12" class="t-mute">No proprietary agent. No bastion host.</text>
       </svg>
-      <figcaption id="hero-cap">Per-flow authorisation through one enforcement point. Details in the architecture section.</figcaption>
+      <figcaption id="hero-cap">Per-flow authorization through one enforcement point. Details in the architecture section.</figcaption>
     </figure>
   </div>
   <div class="wrap">
@@ -314,7 +314,7 @@ nav.top a.pill:hover { color: var(--accent-ink); border-bottom-color: var(--acce
       <div class="card"><span class="num">01</span><h3>Not standards based</h3><p>The technologies are not built on shared standards, so there is no common way to join them for Zero Trust controls.</p></div>
       <div class="card"><span class="num">02</span><h3>Inconsistent enforcement</h3><p>Policy is applied and maintained differently in every place it is needed.</p></div>
       <div class="card"><span class="num">03</span><h3>Assurance is one-time</h3><p>Accreditation and deployment were not designed to be continuous.</p></div>
-      <div class="card"><span class="num">04</span><h3>Constant rework</h3><p>The same assembly is redone for each programme, integrator and vendor.</p></div>
+      <div class="card"><span class="num">04</span><h3>Constant rework</h3><p>The same assembly is redone for each program, integrator and vendor.</p></div>
     </div>
     <p class="note" style="max-width:48rem;margin-top:1.8rem">In August 2026 I surveyed 120 open-source projects in this space. Many do one part well, and several do it at greater scale than this. None that I found holds itself to a continuously checked account of its own security posture, which is the part this work adds. That is what one survey found. It is not proof that nothing exists.</p>
   </div>
@@ -331,7 +331,7 @@ nav.top a.pill:hover { color: var(--accent-ink); border-bottom-color: var(--acce
     </div>
     <ul class="rows">
       <li><span class="k">Use the platform</span><p>Lean on the operating system and open standards. No proprietary endpoint agent, no cloud transit, no bastion host.</p></li>
-      <li><span class="k">Authorise each flow</span><p>The enforcement point decides per connection, not per network. Web, SSH and remote desktop reach protected resources through it.</p></li>
+      <li><span class="k">Authorize each flow</span><p>The enforcement point decides per connection, not per network. Web, SSH and remote desktop reach protected resources through it.</p></li>
       <li><span class="k">Central configuration, local operation</span><p>Configuration comes from a catalog through device management. It is not a central controller. Once set up, each endpoint keeps working on its own, the way BGP runs the internet without one box in charge.</p></li>
       <li><span class="k">Modular</span><p>Adopt end to end, or slot into the identity, certificate, DNS, logging and firewall systems you already have.</p></li>
       <li><span class="k">Prove it can fail</span><p>Claims are tested in the private source, and each test has a control that fails when the property is broken. Test evidence is not yet published.</p></li>
@@ -362,7 +362,7 @@ nav.top a.pill:hover { color: var(--accent-ink); border-bottom-color: var(--acce
         <rect class="box-acc" x="365" y="55" width="230" height="180" rx="8"/>
         <text x="480" y="92" text-anchor="middle" font-size="18" font-weight="600">Enforcement point</text>
         <text x="480" y="122" text-anchor="middle" font-size="13" class="t-mute">Firewall, proxy or gateway</text>
-        <text x="480" y="143" text-anchor="middle" font-size="13" class="t-mute">Per-flow authorisation</text>
+        <text x="480" y="143" text-anchor="middle" font-size="13" class="t-mute">Per-flow authorization</text>
         <text x="480" y="164" text-anchor="middle" font-size="13" class="t-mute">Revocation checked here</text>
         <text x="480" y="213" text-anchor="middle" font-size="11" class="t-mono" style="fill:var(--accent)">one enforcement point proven</text>
 
@@ -414,7 +414,7 @@ nav.top a.pill:hover { color: var(--accent-ink); border-bottom-color: var(--acce
       <div class="tenet" role="row"><span class="n">3</span><span>Access is granted per session, to individual resources</span><span><span class="state proto">Prototyped</span></span></div>
       <div class="tenet" role="row"><span class="n">4</span><span>Access is determined by dynamic policy, including identity and asset state</span><span><span class="state proto">Identity</span><span class="state part">Asset posture</span><small>Broad asset-posture gating is not started. Proven on one scoped path only.</small></span></div>
       <div class="tenet" role="row"><span class="n">5</span><span>The enterprise monitors and measures the integrity of all assets</span><span><span class="state proto">Visibility</span><span class="state not">Agent scanning</span><small>Agent-based scanning would need the proprietary agent this design removes. A conscious trade.</small></span></div>
-      <div class="tenet" role="row"><span class="n">6</span><span>Authentication and authorisation are dynamic and enforced before access</span><span><span class="state proto">Prototyped</span></span></div>
+      <div class="tenet" role="row"><span class="n">6</span><span>Authentication and authorization are dynamic and enforced before access</span><span><span class="state proto">Prototyped</span></span></div>
       <div class="tenet" role="row"><span class="n">7</span><span>The enterprise collects information to improve its posture</span><span><span class="state proto">Prototyped</span></span></div>
     </div>
     <a class="callout" href="nist-800-207.html">
@@ -455,7 +455,7 @@ nav.top a.pill:hover { color: var(--accent-ink); border-bottom-color: var(--acce
     <div class="grid g3">
       <article class="card repo">
         <header><h3>blackbird</h3></header>
-        <p>An always-on zero-trust workspace for people who answer to several organisations.</p>
+        <p>An always-on zero-trust workspace for people who answer to several organizations.</p>
         <dl>
           <dt>First part</dt><dd>Browser hats: separate browser identities, each with its own Chrome profile folder.</dd>
           <dt>Claim</dt><dd>Two hats share no profile folder. A throwaway hat leaves nothing behind.</dd>
@@ -535,8 +535,8 @@ nav.top a.pill:hover { color: var(--accent-ink); border-bottom-color: var(--acce
     </div>
     <div>
       <ul class="facts">
-        <li>More than 20 years in cyber security.</li>
-        <li>About 15 years building managed security services, at internet and data-centre scale.</li>
+        <li>More than 20 years in cybersecurity.</li>
+        <li>About 15 years building managed security services, at internet and data-center scale.</li>
         <li>MBA.</li>
         <li>Author of the LinkedIn article series <i>Critical Zero Trust</i>.</li>
         <li>Based in Northern Virginia.</li>
@@ -549,7 +549,7 @@ nav.top a.pill:hover { color: var(--accent-ink); border-bottom-color: var(--acce
 
 <footer>
   <div class="wrap">
-    <p>Each repository states its own licence. Issues are welcome. Pull requests are not accepted yet.</p>
+    <p>Each repository states its own license. Issues are welcome. Pull requests are not accepted yet.</p>
   </div>
 </footer>
 
